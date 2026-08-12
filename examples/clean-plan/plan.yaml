@@ -1,0 +1,6 @@
+name: list-repository-metadata
+review_required: false
+steps:
+  - name: read-readme
+    command: Get-Content README.md
+

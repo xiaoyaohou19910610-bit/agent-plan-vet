@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: python -m pip install .
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Scan clean sources
+        run: |
+          agent-plan-vet scan src --format sarif --fail-on warning
+          agent-plan-vet scan examples/clean-plan --format sarif --fail-on warning
+      - name: Verify bad example is detected
+        run: |
+          if agent-plan-vet scan examples/bad-plan --format sarif --fail-on error; then
+            echo "expected examples/bad-plan to fail"
+            exit 1
+          fi
+
